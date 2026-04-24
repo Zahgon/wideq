@@ -39,13 +39,11 @@ class RefrigeratorDevice(Device):
 
     def set_temp_refrigerator_c(self, temp):
         """Set the refrigerator temperature in Celsius."""
-        value = self.model.enum_value("TempRefrigerator", str(temp))
-        self._set_control("RETM", value)
+        pass
 
     def set_temp_freezer_c(self, temp):
         """Set the freezer temperature in Celsius."""
-        value = self.model.enum_value("TempFreezer", str(temp))
-        self._set_control("REFT", value)
+        pass
 
     def poll(self) -> Optional["RefrigeratorStatus"]:
         """Poll the device's current state.
@@ -55,16 +53,7 @@ class RefrigeratorDevice(Device):
         :returns: Either a `RefrigeratorStatus` instance or `None` if the
             status is not yet available.
         """
-        # Abort if monitoring has not started yet.
-        if not hasattr(self, "mon"):
-            return None
-
-        data = self.mon.poll()
-        if data:
-            res = self.model.decode_monitor(data)
-            return RefrigeratorStatus(self, res)
-        else:
-            return None
+        pass
 
 
 class RefrigeratorStatus(object):
@@ -75,64 +64,52 @@ class RefrigeratorStatus(object):
     """
 
     def __init__(self, refrigerator: RefrigeratorDevice, data: dict):
-        self.refrigerator = refrigerator
-        self.data = data
+        raise NotImplementedError
 
     @property
     def temp_refrigerator_c(self):
-        temp = lookup_enum("TempRefrigerator", self.data, self.refrigerator)
-        return int(temp)
+        pass
 
     @property
     def temp_freezer_c(self):
-        temp = lookup_enum("TempFreezer", self.data, self.refrigerator)
-        return int(temp)
+        pass
 
     @property
     def ice_plus_status(self):
-        status = lookup_enum("IcePlus", self.data, self.refrigerator)
-        return IcePlus(status)
+        pass
 
     @property
     def fresh_air_filter_status(self):
-        status = lookup_enum("FreshAirFilter", self.data, self.refrigerator)
-        return FreshAirFilter(status)
+        pass
 
     @property
     def energy_saving_mode(self):
-        mode = lookup_enum("SmartSavingMode", self.data, self.refrigerator)
-        return SmartSavingMode(mode)
+        pass
 
     @property
     def door_opened(self):
-        state = lookup_enum("DoorOpenState", self.data, self.refrigerator)
-        return state == "OPEN"
+        pass
 
     @property
     def temp_unit(self):
-        return lookup_enum("TempUnit", self.data, self.refrigerator)
+        pass
 
     @property
     def energy_saving_enabled(self):
-        mode = lookup_enum(
-            "SmartSavingModeStatus", self.data, self.refrigerator
-        )
-        return mode == "ON"
+        pass
 
     @property
     def locked(self):
-        status = lookup_enum("LockingStatus", self.data, self.refrigerator)
-        return status == "LOCK"
+        pass
 
     @property
     def active_saving_status(self):
-        return self.data["ActiveSavingStatus"]
+        pass
 
     @property
     def eco_enabled(self):
-        eco = lookup_enum("EcoFriendly", self.data, self.refrigerator)
-        return eco == "@CP_ON_EN_W"
+        pass
 
     @property
     def water_filter_used_month(self):
-        return self.data["WaterFilterUsedMonth"]
+        pass

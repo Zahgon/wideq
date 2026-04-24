@@ -14,7 +14,7 @@ def lookup_enum(attr: str, data: dict, device: T):
     :param device: A sub-class instance of a Device.
     :returns: The enum value.
     """
-    return device.model.enum_name(attr, data[attr])
+    raise NotImplementedError
 
 
 def lookup_reference(attr: str, data: dict, device: T) -> str:
@@ -25,25 +25,9 @@ def lookup_reference(attr: str, data: dict, device: T) -> str:
     :param device: A sub-class instance of a Device.
     :returns: The looked up value.
     """
-    value = device.model.reference_name(attr, data[attr])
-    if value is None:
-        return "Off"
-    return value
+    raise NotImplementedError
 
 
 def device_classes():
     """The mapping of every Device subclass related to the DeviceType enum"""
-    from .ac import ACDevice
-    from .dryer import DryerDevice
-    from .dishwasher import DishWasherDevice
-    from .washer import WasherDevice
-    from .refrigerator import RefrigeratorDevice
-
-    return {
-        DeviceType.AC: ACDevice,
-        DeviceType.KIMCHI_REFRIGERATOR: RefrigeratorDevice,
-        DeviceType.REFRIGERATOR: RefrigeratorDevice,
-        DeviceType.DISHWASHER: DishWasherDevice,
-        DeviceType.DRYER: DryerDevice,
-        DeviceType.WASHER: WasherDevice,
-    }
+    pass

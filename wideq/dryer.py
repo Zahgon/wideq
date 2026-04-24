@@ -93,16 +93,7 @@ class DryerDevice(Device):
         :returns: Either a `DryerStatus` instance or `None` if the status is
             not yet available.
         """
-        # Abort if monitoring has not started yet.
-        if not hasattr(self, "mon"):
-            return None
-
-        data = self.mon.poll()
-        if data:
-            res = self.model.decode_monitor(data)
-            return DryerStatus(self, res)
-        else:
-            return None
+        pass
 
 
 class DryerStatus(object):
@@ -113,73 +104,62 @@ class DryerStatus(object):
     """
 
     def __init__(self, dryer: DryerDevice, data: dict):
-        self.dryer = dryer
-        self.data = data
+        raise NotImplementedError
 
     def get_bit(self, key: str, index: int) -> str:
-        bit_value = int(self.data[key])
-        bit_index = 2 ** index
-        mode = bin(bit_value & bit_index)
-        if mode == bin(0):
-            return "OFF"
-        else:
-            return "ON"
+        pass
 
     @property
     def state(self) -> DryerState:
         """Get the state of the dryer."""
-        return DryerState(lookup_enum("State", self.data, self.dryer))
+        pass
 
     @property
     def previous_state(self) -> DryerState:
         """Get the previous state of the dryer."""
-        return DryerState(lookup_enum("PreState", self.data, self.dryer))
+        pass
 
     @property
     def dry_level(self) -> DryLevel:
         """Get the dry level."""
-        return DryLevel(lookup_enum("DryLevel", self.data, self.dryer))
+        pass
 
     @property
     def temperature_control(self) -> TempControl:
         """Get the temperature control setting."""
-        return TempControl(lookup_enum("TempControl", self.data, self.dryer))
+        pass
 
     @property
     def time_dry(self) -> TimeDry:
         """Get the time dry setting."""
-        return TimeDry(lookup_enum("TimeDry", self.data, self.dryer))
+        pass
 
     @property
     def is_on(self) -> bool:
         """Check if the dryer is on or not."""
-        return self.state != DryerState.OFF
+        pass
 
     @property
     def remaining_time(self) -> int:
         """Get the remaining time in minutes."""
-        return int(self.data["Remain_Time_H"]) * 60 + int(
-            self.data["Remain_Time_M"]
-        )
+        pass
 
     @property
     def initial_time(self) -> int:
         """Get the initial time in minutes."""
-        return int(self.data["Initial_Time_H"]) * 60 + int(
-            self.data["Initial_Time_M"]
-        )
+        pass
 
     @property
     def course(self) -> str:
         """Get the current course."""
-        return lookup_reference("Course", self.data, self.dryer)
+        pass
 
     @property
     def smart_course(self) -> str:
         """Get the current smart course."""
-        return lookup_reference("SmartCourse", self.data, self.dryer)
+        pass
 
     @property
     def error(self) -> str:
         """Get the current error."""
-        return lookup_reference("Error", self.data, self.dryer)
+        pass

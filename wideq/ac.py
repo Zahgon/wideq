@@ -175,9 +175,7 @@ class ACDevice(Device):
         using a real conversion between the two temperature scales, but
         precise control requires using the custom LUT.
         """
-
-        mapping = self.model.value("TempFahToCel").options
-        return {int(f): c for f, c in mapping.items()}
+        pass
 
     @property
     def c2f(self):
@@ -187,23 +185,12 @@ class ACDevice(Device):
         `f2c` map. There are a few values in this reverse mapping that
         are not in the other.
         """
-
-        mapping = self.model.value("TempCelToFah").options
-        out = {}
-        for c, f in mapping.items():
-            try:
-                c_num = int(c)
-            except ValueError:
-                c_num = float(c)
-            out[c_num] = f
-        return out
+        pass
 
     @property
     def supported_operations(self):
         """Get a list of the ACOp Operations the device supports."""
-
-        mapping = self.model.value("Operation").options
-        return [ACOp(o) for i, o in mapping.items()]
+        pass
 
     @property
     def supported_on_operation(self):
@@ -213,38 +200,15 @@ class ACDevice(Device):
             its behaviour needs to be determined so this function can
             make a better decision.
         """
-
-        operations = self.supported_operations
-        operations.remove(ACOp.OFF)
-
-        # This ON operation appears to be supported in newer AC models
-        if ACOp.ALL_ON in operations:
-            return ACOp.ALL_ON
-
-        # Older models, or possibly just the LP1419IVSM, do not support ALL_ON,
-        # instead advertising only a single operation of RIGHT_ON.
-        # Thus, if there's only one ON operation, we use that.
-        if len(operations) == 1:
-            return operations[0]
-
-        # Hypothetically, the API could return multiple ON operations, neither
-        # of which are ALL_ON. This will raise in that case, as we don't know
-        # what that model will expect us to do to turn everything on.
-        # Or, this code will never actually be reached! We can only hope. :)
-        raise ValueError(
-            f"could not determine correct 'on' operation:"
-            f" too many reported operations: '{str(operations)}'"
-        )
+        pass
 
     def set_celsius(self, c):
         """Set the device's target temperature in Celsius degrees."""
-
-        self._set_control("TempCfg", c)
+        pass
 
     def set_fahrenheit(self, f):
         """Set the device's target temperature in Fahrenheit degrees."""
-
-        self.set_celsius(self.f2c[f])
+        pass
 
     def set_zones(self, zones):
         """Turn off or on the device's zones.
@@ -256,17 +220,7 @@ class ACDevice(Device):
           "0".
         - "State": Whether the zone is open. Also "1" or "0".
         """
-
-        # Ensure at least one zone is enabled: we can't turn all zones
-        # off simultaneously.
-        on_count = sum(int(zone["State"]) for zone in zones)
-        if on_count > 0:
-            zone_cmd = "/".join(
-                "{}_{}".format(zone["No"], zone["State"])
-                for zone in zones
-                if zone["Cfg"] == "1"
-            )
-            self._set_control("DuctZone", zone_cmd)
+        pass
 
     def get_zones(self):
         """Get the status of the zones, including whether a zone is
@@ -275,100 +229,59 @@ class ACDevice(Device):
         The result is a list of dicts with the same format as described in
         `set_zones`.
         """
-
-        return self._get_config("DuctZone")
+        pass
 
     def set_jet_mode(self, jet_opt):
         """Set jet mode to a value from the `ACJetMode` enum."""
-
-        jet_opt_value = self.model.enum_value("Jet", jet_opt.value)
-        self._set_control("Jet", jet_opt_value)
+        pass
 
     def set_fan_speed(self, speed):
         """Set the fan speed to a value from the `ACFanSpeed` enum."""
-
-        speed_value = self.model.enum_value("WindStrength", speed.value)
-        self._set_control("WindStrength", speed_value)
+        pass
 
     def set_horz_swing(self, swing):
         """Set the horizontal swing to a value from the `ACHSwingMode` enum."""
-
-        swing_value = self.model.enum_value("WDirHStep", swing.value)
-        self._set_control("WDirHStep", swing_value)
+        pass
 
     def set_vert_swing(self, swing):
         """Set the vertical swing to a value from the `ACVSwingMode` enum."""
-
-        swing_value = self.model.enum_value("WDirVStep", swing.value)
-        self._set_control("WDirVStep", swing_value)
+        pass
 
     def set_mode(self, mode):
         """Set the device's operating mode to an `OpMode` value."""
-
-        mode_value = self.model.enum_value("OpMode", mode.value)
-        self._set_control("OpMode", mode_value)
+        pass
 
     def set_on(self, is_on):
         """Turn on or off the device (according to a boolean)."""
-
-        op = self.supported_on_operation if is_on else ACOp.OFF
-        op_value = self.model.enum_value("Operation", op.value)
-        self._set_control("Operation", op_value)
+        pass
 
     def get_filter_state(self):
         """Get information about the filter."""
-
-        return self._get_config("Filter")
+        pass
 
     def get_mfilter_state(self):
         """Get information about the "MFilter" (not sure what this is)."""
-
-        return self._get_config("MFilter")
+        pass
 
     def get_energy_target(self):
         """Get the configured energy target data."""
-
-        return self._get_config("EnergyDesiredValue")
+        pass
 
     def get_outdoor_power(self):
         """Get instant power usage in watts of the outdoor unit"""
-
-        try:
-            value = self._get_config("OutTotalInstantPower")
-            return value["OutTotalInstantPower"]
-        except InvalidRequestError:
-            # Device does not support outdoor unit instant power usage
-            return 0
+        pass
 
     def get_power(self):
         """Get the instant power usage in watts of the whole unit"""
-
-        try:
-            value = self._get_config("InOutInstantPower")
-            return value["InOutInstantPower"]
-        except InvalidRequestError:
-            # Device does not support whole unit instant power usage
-            return 0
+        pass
 
     def get_light(self):
         """Get a Boolean indicating whether the display light is on."""
-
-        try:
-            value = self._get_control("DisplayControl")
-            return value == "0"  # Seems backwards, but isn't.
-        except FailedRequestError:
-            # Device does not support reporting display light status.
-            # Since it's probably not changeable the it must be on.
-            return True
+        pass
 
     def get_volume(self):
         """Get the speaker volume level."""
-
-        try:
-            value = self._get_control("SpkVolume")
-            return int(value)
-        except FailedRequestError:
-            return 0  # Device does not support volume control.
+        pass
 
     def poll(self):
         """Poll the device's current state.
@@ -377,24 +290,14 @@ class ACDevice(Device):
         either an `ACStatus` object or `None` if the status is not yet
         available.
         """
-
-        # Abort if monitoring has not started yet.
-        if not hasattr(self, "mon"):
-            return None
-
-        res = self.mon.poll_json()
-        if res:
-            return ACStatus(self, res)
-        else:
-            return None
+        pass
 
 
 class ACStatus(object):
     """Higher-level information about an AC device's current status."""
 
     def __init__(self, ac, data):
-        self.ac = ac
-        self.data = data
+        raise NotImplementedError
 
     @staticmethod
     def _str_to_num(s):
@@ -404,49 +307,43 @@ class ACStatus(object):
         ".0", for whole numbers. So we use `int`s for integers and
         `float`s for non-whole numbers.
         """
-
-        f = float(s)
-        if f == int(f):
-            return int(f)
-        else:
-            return f
+        pass
 
     @property
     def temp_cur_c(self):
-        return self._str_to_num(self.data["TempCur"])
+        pass
 
     @property
     def temp_cur_f(self):
-        return self.ac.c2f[self.temp_cur_c]
+        pass
 
     @property
     def temp_cfg_c(self):
-        return self._str_to_num(self.data["TempCfg"])
+        pass
 
     @property
     def temp_cfg_f(self):
-        return self.ac.c2f[self.temp_cfg_c]
+        pass
 
     @property
     def mode(self):
-        return ACMode(lookup_enum("OpMode", self.data, self.ac))
+        pass
 
     @property
     def fan_speed(self):
-        return ACFanSpeed(lookup_enum("WindStrength", self.data, self.ac))
+        pass
 
     @property
     def horz_swing(self):
-        return ACHSwingMode(lookup_enum("WDirHStep", self.data, self.ac))
+        pass
 
     @property
     def vert_swing(self):
-        return ACVSwingMode(lookup_enum("WDirVStep", self.data, self.ac))
+        pass
 
     @property
     def is_on(self):
-        op = ACOp(lookup_enum("Operation", self.data, self.ac))
-        return op != ACOp.OFF
+        pass
 
     def __str__(self):
-        return "ACStatus(%r %r)" % (self.ac, self.data)
+        raise NotImplementedError

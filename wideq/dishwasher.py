@@ -66,16 +66,7 @@ class DishWasherDevice(Device):
         :returns: Either a `DishWasherStatus` instance or `None` if the status
             is not yet available.
         """
-        # Abort if monitoring has not started yet.
-        if not hasattr(self, "mon"):
-            return None
-
-        data = self.mon.poll()
-        if data:
-            res = self.model.decode_monitor(data)
-            return DishWasherStatus(self, res)
-        else:
-            return None
+        pass
 
 
 class DishWasherStatus(object):
@@ -86,79 +77,59 @@ class DishWasherStatus(object):
     """
 
     def __init__(self, dishwasher: DishWasherDevice, data: dict):
-        self.dishwasher = dishwasher
-        self.data = data
+        raise NotImplementedError
 
     @property
     def state(self) -> DishWasherState:
         """Get the state of the dishwasher."""
-        return DishWasherState(
-            lookup_enum("State", self.data, self.dishwasher)
-        )
+        pass
 
     @property
     def readable_state(self) -> str:
         """Get a human readable state of the dishwasher."""
-        return DISHWASHER_STATE_READABLE[self.state.name]
+        pass
 
     @property
     def process(self) -> Optional[DishWasherProcess]:
         """Get the process of the dishwasher."""
-        process = lookup_enum("Process", self.data, self.dishwasher)
-        if process and process != "-":
-            return DishWasherProcess(process)
-        else:
-            return None
+        pass
 
     @property
     def readable_process(self) -> str:
         """Get a human readable process of the dishwasher."""
-        if self.process:
-            return DISHWASHER_PROCESS_READABLE[self.process.name]
-        else:
-            return ""
+        pass
 
     @property
     def is_on(self) -> bool:
         """Check if the dishwasher is on or not."""
-        return self.state != DishWasherState.OFF
+        pass
 
     @property
     def remaining_time(self) -> int:
         """Get the remaining time in minutes."""
-        return int(self.data["Remain_Time_H"]) * 60 + int(
-            self.data["Remain_Time_M"]
-        )
+        pass
 
     @property
     def initial_time(self) -> int:
         """Get the initial time in minutes."""
-        return int(self.data["Initial_Time_H"]) * 60 + int(
-            self.data["Initial_Time_M"]
-        )
+        pass
 
     @property
     def reserve_time(self) -> int:
         """Get the reserve time in minutes."""
-        return int(self.data["Reserve_Time_H"]) * 60 + int(
-            self.data["Reserve_Time_M"]
-        )
+        pass
 
     @property
     def course(self) -> str:
         """Get the current course."""
-        course = lookup_reference("Course", self.data, self.dishwasher)
-        if course in DISHWASHER_COURSE_MAP:
-            return DISHWASHER_COURSE_MAP[course]
-        else:
-            return course
+        pass
 
     @property
     def smart_course(self) -> str:
         """Get the current smart course."""
-        return lookup_reference("SmartCourse", self.data, self.dishwasher)
+        pass
 
     @property
     def error(self) -> str:
         """Get the current error."""
-        return lookup_reference("Error", self.data, self.dishwasher)
+        pass

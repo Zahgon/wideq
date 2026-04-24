@@ -45,16 +45,7 @@ class WasherDevice(Device):
         :returns: Either a `WasherStatus` instance or `None` if the status is
             not yet available.
         """
-        # Abort if monitoring has not started yet.
-        if not hasattr(self, "mon"):
-            return None
-
-        data = self.mon.poll()
-        if data:
-            res = self.model.decode_monitor(data)
-            return WasherStatus(self, res)
-        else:
-            return None
+        pass
 
 
 class WasherStatus(object):
@@ -65,37 +56,32 @@ class WasherStatus(object):
     """
 
     def __init__(self, washer: WasherDevice, data: dict):
-        self.washer = washer
-        self.data = data
+        raise NotImplementedError
 
     @property
     def state(self) -> WasherState:
         """Get the state of the washer."""
-        return WasherState(lookup_enum("State", self.data, self.washer))
+        pass
 
     @property
     def previous_state(self) -> WasherState:
         """Get the previous state of the washer."""
-        return WasherState(lookup_enum("PreState", self.data, self.washer))
+        pass
 
     @property
     def is_on(self) -> bool:
         """Check if the washer is on or not."""
-        return self.state != WasherState.OFF
+        pass
 
     @property
     def remaining_time(self) -> int:
         """Get the remaining time in minutes."""
-        return int(self.data["Remain_Time_H"]) * 60 + int(
-            self.data["Remain_Time_M"]
-        )
+        pass
 
     @property
     def initial_time(self) -> int:
         """Get the initial time in minutes."""
-        return int(self.data["Initial_Time_H"]) * 60 + int(
-            self.data["Initial_Time_M"]
-        )
+        pass
 
     def _lookup_reference(self, attr: str) -> str:
         """Look up a reference value for the provided attribute.
@@ -103,22 +89,19 @@ class WasherStatus(object):
         :param attr: The attribute to find the value for.
         :returns: The looked up value.
         """
-        value = self.washer.model.reference_name(attr, self.data[attr])
-        if value is None:
-            return "Off"
-        return value
+        pass
 
     @property
     def course(self) -> str:
         """Get the current course."""
-        return lookup_reference("APCourse", self.data, self.washer)
+        pass
 
     @property
     def smart_course(self) -> str:
         """Get the current smart course."""
-        return lookup_reference("SmartCourse", self.data, self.washer)
+        pass
 
     @property
     def error(self) -> str:
         """Get the current error."""
-        return lookup_reference("Error", self.data, self.washer)
+        pass
